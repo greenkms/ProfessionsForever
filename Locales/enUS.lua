@@ -736,6 +736,17 @@ for _, k in ipairs({
     "Your Language, Your Font",
     "The default font is now the game's own for your client's language, so Korean, Chinese and Russian text shows. Options, Theme, Font.",
     "Shift-click in the addon's windows only links or searches, as it does everywhere else; Shift-click a recipe to track it. Crates and Writs' Fill counts down, and a pile of fixes. The changelog has every detail.",
+    -- Options summaries and tooltip preview
+    "The detail key, spacing, indent and the order of the blocks.",
+    "Who else holds an item, what they should send, and what is still to buy.",
+    "The auction price line, click hints and where a vendor sells it.",
+    "Where a recipe is learned from, even once you know it.",
+    "What a Waylaid Crate pays and the cheapest way to fill it; what a Craftsman's Writ's item costs you.",
+    "Reagent (Linen Cloth)",
+    "Disenchantable Gear",
+    "Shopping List Row",
+    "Learned Recipe (Bolt of Linen Cloth)",
+    "Whether the materials you already hold count toward what a craft costs.",
 }) do
     if rawget(L, k) == nil then L[k] = k end
 end
