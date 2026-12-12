@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Title: ProfessionsForever
 ## Notes: A replacement professions window for WoW: Forever that knows your bags, bank, mail and alts: a crafting queue, a shopping list with Auctionator pricing, a transfer planner, Disenchanting Mode and disenchant advice, recipe cooldowns, and navigation to vendors, trainers and bankers.
+## Notes-ruRU: Окно профессий для WoW: Forever с учётом сумок, банка, почты и других персонажей. Очередь изготовления, список покупок с ценами Auctionator, планировщик передач, распыление, время восстановления рецептов и метки торговцев, учителей и банкиров.
 ## Author: ThreeLightsInTheDark (Thorgrim Lightfist - PvE)
 ## X-Email: professionsforever@gmail.com
 ## X-License: GPL-3.0-only
