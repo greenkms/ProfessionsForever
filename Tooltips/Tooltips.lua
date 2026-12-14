@@ -96,12 +96,28 @@ function Tips:AddKeyHint(tip)
     tip:AddLine(L["Hold %s for details"]:format(self:KeyName()), 0.5, 0.5, 0.5)
 end
 
+local function QueuedProfessions(itemID)
+    local queued = {}
+    for _, recipe in ipairs(FP.Queue:Data()) do
+        for _, reagent in ipairs(recipe.reagents) do
+            if reagent.itemID == itemID and recipe.skillLine then
+                queued[recipe.skillLine] = true
+                break
+            end
+        end
+    end
+    return queued
+end
+
 local function AddReagentProfessions(tip, itemID)
     if not FP.db.tipReagentProfessions then return end
     local uses = FP.ReagentUses[itemID]
     if not uses then return end
 
     local colors = UI.STATUS_COLORS
+    local showFavorites = FP.db.tipFavoriteReagents
+    local queued = FP.db.tipTrackedReagents and QueuedProfessions(itemID)
+    local showTracked = FP.db.tipObjectiveReagents
     local byLine, byName = {}, {}
     for recipe, line in uses:gmatch("(%d+),%d+,(%d+)") do
         local skillLine, recipeID = tonumber(line), tonumber(recipe)
@@ -127,6 +143,15 @@ local function AddReagentProfessions(tip, itemID)
             if entry and entry.rank < 4 and FP:Profession(skillLine) and IsPlayerSpell(recipeID) then
                 entry.rank = 4
             end
+            if entry then
+                if showFavorites and not entry.favorite then
+                    entry.favorite = FP.Recipes:IsFavorite(recipeID)
+                end
+                entry.queued = entry.queued or (queued and queued[skillLine])
+                if showTracked and not entry.tracked then
+                    entry.tracked = C_TradeSkillUI.IsRecipeTracked(recipeID, false)
+                end
+            end
         end
     end
     local names = {}
@@ -140,7 +165,18 @@ local function AddReagentProfessions(tip, itemID)
     end)
     local palette = { colors.none, UI.ALT_COLOR, colors.partial, colors.full }
     for i, name in ipairs(names) do
-        names[i] = UI.Hex(palette[byName[name].rank]) .. name .. "|r"
+        local entry = byName[name]
+        local label = UI.Hex(palette[entry.rank]) .. name .. "|r"
+        if entry.queued then
+            label = label .. " |TInterface\\AddOns\\ProfessionsForever\\Media\\queued-list:12:12|t"
+        end
+        if entry.tracked then
+            label = label .. " |TInterface\\AddOns\\ProfessionsForever\\Media\\tracked-check:12:12|t"
+        end
+        if entry.favorite then
+            label = label .. " |TInterface\\Common\\ReputationStar:12:12:0:0:64:64:0:32:0:32|t"
+        end
+        names[i] = label
     end
     tip:AddLine(L["Used in: %s"]:format(table.concat(names, ", ")), 1, 0.82, 0, true)
     return true
