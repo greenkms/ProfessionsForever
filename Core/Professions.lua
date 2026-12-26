@@ -37,6 +37,43 @@ function FP:SuppressBlizzard()
     end
 end
 
+-- With a gamepad the game moves the focus between the windows it has open, and the invisible one is one of them: with
+-- this window put away the focus was left on nothing, and the pad no longer moved the character. So the game's list
+-- of windows is told that the invisible one closed, and it stays open for the profession in it. The list's own
+-- FrameHidden and FrameShown are the game's way for addons to do that (they keep taint out); they are refused in combat.
+local released = false -- the invisible window was taken off that list
+
+local function GamepadWindows()
+    if InCombatLockdown() or not (_G.InputUtil and _G.InputUtil.IsGamepadUIEnabled()) then return end
+    return _G.GamepadMode and _G.GamepadMode.FrameControlsManager
+end
+
+-- This window was put away. The game's overview page has no profession open that needs it, so it closes.
+function FP:ReleaseGamepad()
+    local pf = hiddenFrame
+    local windows = pf and pf:IsShown() and GamepadWindows()
+    if not windows then return end
+    if pf.BookPage and pf.BookPage:IsShown() and not C_TradeSkillUI.IsTradeSkillReady() then
+        _G.HideUIPanel(pf)
+    elseif windows:FrameHidden(pf) then
+        released = true
+    end
+end
+
+-- This window is back: so is the invisible one for the gamepad, whose close button then closes both.
+function FP:ReturnGamepad()
+    if not released then return end
+    released = false
+    local windows = hiddenFrame and hiddenFrame:IsShown() and GamepadWindows()
+    if windows then windows:FrameShown(hiddenFrame) end
+end
+
+-- Closes the invisible window with this one: the game leaves it open when the profession closes behind its overview page.
+function FP:CloseBlizzard()
+    released = false
+    if hiddenFrame and hiddenFrame:IsShown() and not InCombatLockdown() then _G.HideUIPanel(hiddenFrame) end
+end
+
 function FP:RestoreBlizzard()
     if hiddenFrame then
         local pf = hiddenFrame

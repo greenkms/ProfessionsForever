@@ -141,7 +141,10 @@ function UI:EndSession()
     FP.AltProfs:Stop()
     self.overviewChar = nil
     -- With the replacement off, Blizzard's window shares this trade skill, so leave it open.
-    if FP.db.replaceDefault then C_TradeSkillUI.CloseTradeSkill() end
+    if FP.db.replaceDefault then
+        C_TradeSkillUI.CloseTradeSkill()
+        FP:CloseBlizzard()
+    end
 end
 
 function UI:Create()
@@ -166,6 +169,7 @@ function UI:Create()
     f:SetFrameLevel(UI.WINDOW_LEVEL)
     f:SetScript("OnHide", function()
         if f:IsShown() then return end -- the whole interface was hidden: the window is back with it
+        FP:ReleaseGamepad()
         if UI.stationTicker then UI.stationTicker:Cancel() UI.stationTicker = nil end
         UI:CloseMenu()
         PlaySound(UI.page == "overview" and SOUNDKIT.IG_SPELLBOOK_CLOSE or SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
@@ -182,7 +186,10 @@ function UI:Create()
     end)
 
     -- Docked side panels move over from the mailbox or bank to the main window when it opens there.
-    f:HookScript("OnShow", function() UI.ScheduleSidePanelReflow() end)
+    f:HookScript("OnShow", function()
+        UI.ScheduleSidePanelReflow()
+        FP:ReturnGamepad()
+    end)
 
     self:CreateTitleBar(f)
     self:CreateHeader(f)
