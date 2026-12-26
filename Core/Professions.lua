@@ -302,7 +302,9 @@ local lastBookOpen = 0
 local function OpenInsteadOfBook()
     if not (FP.db and FP.db.replaceDefault) or GetTime() - lastBookOpen < 0.3 then return end
     lastBookOpen = GetTime()
-    if FP.UI.closedAt == GetTime() then return end -- this press closed the profession, which put this window away
+    -- This press closed the profession, which put this window away; or the game cast the last profession again as its
+    -- window came up, which opened this one already (seen 2026-12-26: it was put away at once, and took a second press).
+    if FP.UI.closedAt == GetTime() or FP.UI.openedAt == GetTime() then return end
     FP:Toggle()
 end
 

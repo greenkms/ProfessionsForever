@@ -75,6 +75,7 @@ function UI:Show(page)
     local opening = new or not self.frame:IsShown()
     if opening then
         FP.Recipes:Reload()
+        self.openedAt = GetTime()
         self.frame:Show()
     end
     if not self.stationTicker then self.stationTicker = C_Timer.NewTicker(0.75, function() UI:PollStations() end) end
