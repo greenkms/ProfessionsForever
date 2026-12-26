@@ -90,7 +90,10 @@ function UI:OnTradeSkillClosed()
     -- The overview and another character's profession have no trade skill open, so a close event isn't about them.
     if self.page == "overview" or FP.AltProfs.viewing then return end
     -- The game closed the profession: the window is put away (UI/Minimize.lua). Minimized, it comes back on the Overview.
-    if self.frame and self.frame:IsShown() and not self.CombatBlocked(self.frame) then self:PutAway() end
+    if self.frame and self.frame:IsShown() and not self.CombatBlocked(self.frame) then
+        self.closedAt = GetTime()
+        self:PutAway()
+    end
 end
 
 function UI:ResetWindow()
@@ -188,7 +191,7 @@ function UI:Create()
     -- Docked side panels move over from the mailbox or bank to the main window when it opens there.
     f:HookScript("OnShow", function()
         UI.ScheduleSidePanelReflow()
-        FP:ReturnGamepad()
+        FP:SyncGamepad()
     end)
 
     self:CreateTitleBar(f)
